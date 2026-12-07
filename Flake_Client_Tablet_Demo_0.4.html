@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061321">
+<title>Flake Client</title>
+<style>
+:root{--bg:#061321;--panel:#0b1c2d;--cyan:#16cfff;--ice:#a9edff;--white:#f5fbff;--muted:#9bb8c9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#123b59 0,#061321 48%,#030912 100%);color:var(--white);font-family:system-ui,Arial,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#061321ed;border-bottom:1px solid var(--cyan);padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:900;letter-spacing:1px;font-size:21px}.brand span{color:var(--cyan)}.ver{border:1px solid var(--cyan);border-radius:20px;padding:5px 10px;font-size:12px}
+main{max-width:760px;margin:auto;padding:18px 14px 90px}.hero{text-align:center;padding:22px 10px 24px}.flake{font-size:82px;line-height:1;text-shadow:0 0 18px var(--cyan)}h1{font-size:35px;margin:12px 0 0;letter-spacing:3px}h1 span{color:var(--cyan)}.sub{color:var(--ice);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile,.panel{background:linear-gradient(145deg,#102b42,#071522);border:1px solid #148eb8;box-shadow:0 0 12px #00bfff25;border-radius:15px;padding:17px;color:var(--white)}
+.tile{min-height:112px;text-align:left;cursor:pointer}.tile:active,button:active{transform:scale(.98)}.tile b{display:block;font-size:17px;margin-top:8px}.tile small{color:var(--muted)}.ico{font-size:27px;color:var(--cyan)}
+.tile.wide{grid-column:span 2}
+h2{font-size:23px;margin:8px 0 5px}p{color:var(--muted);line-height:1.45}.screen{display:none}.screen.active{display:block}
+button,.button{background:linear-gradient(135deg,#13bde9,#0874bd);border:0;border-radius:10px;color:white;font-weight:800;padding:12px 16px;cursor:pointer;font-size:15px}
+button.secondary{background:#12283a;border:1px solid #267da1}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row input{flex:1;min-width:120px}
+input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #267da1;background:#061321;color:white;margin:6px 0 12px;font-size:15px}
+label{color:var(--ice);font-size:14px}.server{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}.server strong{display:block}.tag{font-size:11px;color:var(--ice)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#061321f2;border-top:1px solid #168db7;display:flex;justify-content:space-around;padding:9px 3px;z-index:8}
+nav button{background:transparent;padding:5px 8px;font-size:11px;color:var(--muted);min-width:55px}nav button.active{color:var(--cyan)}nav span{display:block;font-size:19px}
+.avatar{font-size:100px;text-align:center;padding:22px;background:#071827;border:1px solid #168db7;border-radius:14px;margin:12px 0;text-shadow:0 0 16px #00cfff}
+.preview{max-width:100%;max-height:180px;display:block;margin:10px auto;border-radius:8px}
+.note{font-size:12px;color:#8daabc;border-left:3px solid var(--cyan);padding-left:10px;margin-top:16px}
+.item{padding:13px;border-bottom:1px solid #17435b}.switch{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #17435b}
+.status{color:#75e7a5;font-size:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tile.wide{grid-column:span 1}}
+
+/* Flake Client 0.4 — ottimizzazione tablet */
+@media (min-width: 700px) {
+  header { padding: 16px 28px; }
+  .brand { font-size: 25px; }
+  main { max-width: 1120px; padding: 28px 30px 110px; }
+  .hero { padding: 30px 10px 34px; }
+  .flake { font-size: 100px; }
+  h1 { font-size: 44px; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .tile { min-height: 145px; padding: 22px; }
+  .tile.wide { grid-column: span 1; }
+  .tile b { font-size: 19px; }
+  .tile small { font-size: 14px; }
+  .panel { padding: 22px; }
+  nav { left: 50%; right: auto; transform: translateX(-50%); width: min(720px, 100%); border: 1px solid #168db7; border-bottom: 0; border-radius: 16px 16px 0 0; }
+  nav button { font-size: 13px; padding: 8px 18px; }
+}
+
+</style>
+</head>
+<body>
+<header><button id="backButton" class="secondary" onclick="goBack()" aria-label="Torna indietro" style="display:none;padding:7px 12px;font-size:20px">←</button><div class="brand">❄ FLAKE <span>CLIENT</span></div><div class="ver">Bedrock • v0.4 tablet</div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><div class="flake">❄</div><h1>FLAKE <span>CLIENT</span></h1><div class="sub">Powered by Snow · Companion app</div></div>
+ <div class="grid">
+  <button class="tile" onclick="show('tools')"><div class="ico">▦</div><b>BLOCK ESP</b><small>Info e compatibilità</small></button>
+  <button class="tile" onclick="show('tools')"><div class="ico">◉</div><b>X-RAY</b><small>Info e compatibilità</small></button>
+  <button class="tile" onclick="show('tools')"><div class="ico">➤</div><b>FLY</b><small>Info e compatibilità</small></button>
+  <button class="tile" onclick="show('skins')"><div class="ico">♟</div><b>SKIN CHANGER</b><small>Gestisci le tue skin</small></button>
+  <button class="tile wide" onclick="show('servers')"><div class="ico">🌐</div><b>ENTRA NEI SERVER</b><small>Server salvati e connessione</small></button>
+  <button class="tile wide" onclick="show('settings')"><div class="ico">⚙</div><b>SETTINGS</b><small>Personalizza Flake Client</small></button>
+ </div>
+ <p class="note">Questa è una prima demo dell'interfaccia. Non modifica Minecraft e non attiva cheat o funzioni sulla Nintendo Switch.</p>
+</section>
+<section id="servers" class="screen">
+ <h2>🌐 Entra nei server</h2><p>Aggiungi e salva gli indirizzi dei server Bedrock.</p>
+ <div class="panel"><label>Nome server</label><input id="sname" placeholder="Il mio server"><label>Indirizzo IP / Host</label><input id="sip" placeholder="play.esempio.net"><label>Porta</label><input id="sport" type="number" value="19132"><button onclick="addServer()">＋ Salva server</button></div>
+ <h3>⭐ I miei server</h3><div id="serverList"></div>
+ <p class="note">La demo salva i server in questo browser. Per collegarti, apri Minecraft Bedrock e inserisci gli stessi dati. Non è possibile avviare direttamente un server Switch da questa app.</p>
+</section>
+<section id="skins" class="screen">
+ <h2>♟ Skin Changer</h2><p>Seleziona un'immagine PNG per visualizzarla qui.</p>
+ <div class="panel"><div id="skinPreview" class="avatar">♟</div><label>Carica skin PNG</label><input type="file" id="skinFile" accept="image/png,image/*" onchange="previewSkin(event)"><button class="secondary" onclick="clearSkin()">Rimuovi anteprima</button></div>
+ <p class="note">Questa demo mostra il file scelto, ma non lo applica automaticamente a Minecraft. L'importazione delle skin dipende dalla piattaforma e dalle limitazioni di Minecraft.</p>
+</section>
+<section id="tools" class="screen">
+ <h2>🧊 Funzioni di gioco</h2><p>Stato delle funzioni richieste per Flake Client.</p>
+ <div class="panel">
+  <div class="item"><strong>BLOCK ESP</strong><div class="tag">Da valutare con strumenti ufficiali e compatibilità Bedrock</div></div>
+  <div class="item"><strong>X-RAY</strong><div class="tag">Non attivabile sulla Switch tramite questa app Android</div></div>
+  <div class="item"><strong>FLY</strong><div class="tag">Possibile solo in mondi/modalità dove è consentito</div></div>
+ </div>
+ <p class="note">L'app Android è una companion app: non può iniettare codice nel gioco né modificare il client della Nintendo Switch.</p>
+</section>
+<section id="settings" class="screen">
+ <h2>⚙ Settings</h2>
+ <div class="panel">
+  <div class="switch"><span>Lingua</span><strong>Italiano</strong></div>
+  <div class="switch"><span>Tema</span><strong>Celestino ❄</strong></div>
+  <div class="switch"><span>Effetti celestini</span><input style="width:auto;margin:0" type="checkbox" checked></div>
+  <div class="switch"><span>Animazioni</span><input style="width:auto;margin:0" type="checkbox" checked></div>
+  <div class="switch"><span>Versione Flake Client</span><strong>0.1 demo</strong></div>
+  <button class="secondary" onclick="checkUpdate()">Controlla aggiornamenti</button><p id="updateMsg" class="status"></p>
+ </div>
+ <p class="note">Il controllo aggiornamenti in questa demo è simulato. In una versione pubblicata controllerà gli aggiornamenti dell'app, separatamente da quelli di Minecraft.</p>
+</section>
+</main>
+<nav>
+ <button class="active" data-page="home" onclick="show('home',this)"><span>⌂</span>Home</button>
+ <button data-page="servers" onclick="show('servers',this)"><span>🌐</span>Server</button>
+ <button data-page="skins" onclick="show('skins',this)"><span>♟</span>Skin</button>
+ <button data-page="settings" onclick="show('settings',this)"><span>⚙</span>Settings</button>
+</nav>
+<script>
+let pageHistory=['home'];
+function show(id,btn){let current=document.querySelector('.screen.active')?.id||'home';if(current!==id){pageHistory.push(current);pageHistory=pageHistory.slice(-20)}document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));let b=btn||document.querySelector('nav [data-page="'+id+'"]');if(b)b.classList.add('active');document.getElementById('backButton').style.display=id==='home'?'none':'inline-block';}
+function goBack(){let previous=pageHistory.pop()||'home';document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(previous).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));let b=document.querySelector('nav [data-page="'+previous+'"]');if(b)b.classList.add('active');document.getElementById('backButton').style.display=previous==='home'?'none':'inline-block';}
+function getServers(){try{return JSON.parse(localStorage.getItem('flakeServers')||'[]')}catch(e){return []}}
+function renderServers(){let box=document.getElementById('serverList');let arr=getServers();box.innerHTML=arr.length?'':'<p>Nessun server salvato per ora.</p>';arr.forEach((s,i)=>{let d=document.createElement('div');d.className='panel server';let info=document.createElement('div');info.innerHTML='<strong></strong><span class="tag"></span>';info.querySelector('strong').textContent=s.name;info.querySelector('span').textContent=s.ip+':'+s.port;let del=document.createElement('button');del.className='secondary';del.textContent='Elimina';del.onclick=()=>{let a=getServers();a.splice(i,1);localStorage.setItem('flakeServers',JSON.stringify(a));renderServers()};d.append(info,del);box.append(d)})}
+function addServer(){let name=document.getElementById('sname').value.trim(),ip=document.getElementById('sip').value.trim(),port=document.getElementById('sport').value.trim();if(!name||!ip||!port){alert('Compila nome, IP e porta.');return}let a=getServers();a.push({name,ip,port});localStorage.setItem('flakeServers',JSON.stringify(a));document.getElementById('sname').value='';document.getElementById('sip').value='';renderServers()}
+function previewSkin(e){let f=e.target.files[0];if(!f)return;let url=URL.createObjectURL(f);let box=document.getElementById('skinPreview');box.innerHTML='';let img=document.createElement('img');img.src=url;img.className='preview';box.append(img)}
+function clearSkin(){document.getElementById('skinPreview').textContent='♟';document.getElementById('skinFile').value=''}
+function checkUpdate(){document.getElementById('updateMsg').textContent='Demo: stai usando la versione 0.1 più recente di questa bozza.'}
+renderServers();
+</script>
+</body></html>
